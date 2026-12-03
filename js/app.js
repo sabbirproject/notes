@@ -143,7 +143,8 @@
           el('a', { class: 'btn alt', href: '#/print', text: 'Print all notes' })));
       main.appendChild(hero);
       var sections = [];
-      [1, 2, 3, 4].forEach(function (p) {
+      Object.keys(ix.parts).forEach(function (pk) {
+        var p = Number(pk);
         var ts = ix.topics.filter(function (t) { return t.part === p; });
         var ol = el('ol', { class: 'cards', start: String(ts[0].n) });
         ts.forEach(function (t) {
@@ -220,11 +221,12 @@
 
   function viewQuiz(main) {
     loading(main);
-    cached('quiz', 'content.quiz').then(function (qd) {
+    Promise.all([cached('quiz', 'content.quiz'), cached('index', 'content.index')]).then(function (res) {
+      var qd = res[0], ix = res[1];
       clear(main); main.className = 'wrap narrow';
       var S = { list: [], i: 0, wrong: [], right: 0 };
-      var part = el('select', { id: 'qpart' }, el('option', { value: '0', text: 'All topics' }),
-        el('option', { value: '1', text: 'Part 1' }), el('option', { value: '2', text: 'Part 2' }), el('option', { value: '3', text: 'Part 3' }), el('option', { value: '4', text: 'Part 4' }));
+      var part = el('select', { id: 'qpart' }, el('option', { value: '0', text: 'All topics' }));
+      Object.keys(ix.parts).forEach(function (pk) { part.appendChild(el('option', { value: pk, text: ix.parts[pk][0] + ': ' + ix.parts[pk][1] })); });
       var cnt = el('select', { id: 'qcount' }, el('option', { value: '10', text: '10' }), el('option', { value: '20', text: '20' }), el('option', { value: '999', text: 'All' }));
       var start = el('button', { class: 'btn', type: 'button', id: 'qstart', text: 'Start' });
       var meta = el('p', { class: 'qmeta', id: 'qmeta' }), text = el('h2', { id: 'qtext' }), ans = el('p', { class: 'qans', id: 'qans', hidden: true });
